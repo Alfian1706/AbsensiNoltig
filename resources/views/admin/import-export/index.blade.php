@@ -84,14 +84,6 @@
                   </option>
                   @endforeach
                 </x-select>
-                <x-select id="education" name="education" class="mb-4">
-                  <option value="">{{ __('Select Education') }}</option>
-                  @foreach (App\Models\Education::all() as $education)
-                  <option value="{{ $education->id }}">
-                    {{ $education->name }}
-                  </option>
-                  @endforeach
-                </x-select>
                 <div class="flex items-center justify-stretch">
                   <x-button class="w-full justify-center">
                     {{__('Export')}}

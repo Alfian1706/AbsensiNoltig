@@ -6,7 +6,6 @@ use App\Exports\AttendancesExport;
 use App\Imports\AttendancesImport;
 use App\Models\Attendance as AttendanceModel;
 use App\Models\Division;
-use App\Models\Education;
 use App\Models\JobTitle;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -34,15 +33,12 @@ class Attendance extends Component
 
     public $job_title = null;
 
-    public $education = null;
-
     protected $rules = [
         'file' => 'required|mimes:csv,xls,xlsx,ods',
         'year' => 'nullable|date_format:Y',
         'month' => 'nullable|date_format:Y-m',
         'division' => 'nullable|exists:divisions,id',
         'job_title' => 'nullable|exists:job_titles,id',
-        'education' => 'nullable|exists:educations,id',
     ];
 
     public function preview()
@@ -78,8 +74,7 @@ class Attendance extends Component
                 month: $this->month,
                 year: $this->year,
                 division: $this->division,
-                jobTitle: $this->job_title,
-                education: $this->education
+                jobTitle: $this->job_title
             )->get();
         } else {
             $this->previewing = false;
@@ -116,16 +111,14 @@ class Attendance extends Component
 
         $division = $this->division ? Division::find($this->division)?->name : null;
         $job_title = $this->job_title ? JobTitle::find($this->job_title)?->name : null;
-        $education = $this->education ? Education::find($this->education)?->name : null;
 
-        $filename = 'attendances'.($this->month ? '_'.Carbon::parse($this->month)->format('F-Y') : '').($this->year && ! $this->month ? '_'.$this->year : '').($division ? '_'.Str::slug($division) : '').($job_title ? '_'.Str::slug($job_title) : '').($education ? '_'.Str::slug($education) : '').'.xlsx';
+        $filename = 'attendances'.($this->month ? '_'.Carbon::parse($this->month)->format('F-Y') : '').($this->year && ! $this->month ? '_'.$this->year : '').($division ? '_'.Str::slug($division) : '').($job_title ? '_'.Str::slug($job_title) : '').'.xlsx';
 
         return Excel::download(new AttendancesExport(
             $this->month,
             $this->year,
             $this->division,
-            $this->job_title,
-            $this->education
+            $this->job_title
         ), $filename);
     }
 }

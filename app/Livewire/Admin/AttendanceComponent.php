@@ -87,8 +87,7 @@ class AttendanceComponent extends Component
 
         $employees = User::where('group', 'user')
             ->when($this->search, function (Builder $q) {
-                return $q->where('name', 'like', '%'.$this->search.'%')
-                    ->orWhere('nip', 'like', '%'.$this->search.'%');
+                return $q->where('name', 'like', '%'.$this->search.'%');
             })
             ->when($this->division, fn (Builder $q) => $q->where('division_id', $this->division))
             ->when($this->jobTitle, fn (Builder $q) => $q->where('job_title_id', $this->jobTitle))

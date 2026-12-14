@@ -4,11 +4,9 @@ namespace Database\Seeders;
 
 use App\Models\Barcode;
 use App\Models\Division;
-use App\Models\Education;
 use App\Models\JobTitle;
 use App\Models\Shift;
 use Database\Factories\DivisionFactory;
-use Database\Factories\EducationFactory;
 use Database\Factories\JobTitleFactory;
 use Illuminate\Database\Seeder;
 
@@ -24,12 +22,6 @@ class DatabaseSeeder extends Seeder
                 continue;
             }
             Division::create(['name' => $value]);
-        }
-        foreach (EducationFactory::$educations as $value) {
-            if (Education::where('name', $value)->exists()) {
-                continue;
-            }
-            Education::create(['name' => $value]);
         }
         foreach (JobTitleFactory::$jobTitles as $value) {
             if (JobTitle::where('name', $value)->exists()) {

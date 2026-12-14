@@ -27,7 +27,6 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $fillable = [
-        'nip',
         'name',
         'email',
         'password',
@@ -39,9 +38,9 @@ class User extends Authenticatable
         'birth_place',
         'address',
         'city',
-        'education_id',
         'division_id',
         'job_title_id',
+        'shift_id',
         'profile_photo_path',
         'device_token',
     ];
@@ -104,11 +103,6 @@ class User extends Authenticatable
         return !$this->isAdmin;
     }
 
-    public function education()
-    {
-        return $this->belongsTo(Education::class);
-    }
-
     public function division()
     {
         return $this->belongsTo(Division::class);
@@ -117,6 +111,11 @@ class User extends Authenticatable
     public function jobTitle()
     {
         return $this->belongsTo(JobTitle::class);
+    }
+
+    public function shift()
+    {
+        return $this->belongsTo(Shift::class);
     }
 
     public function attendances()

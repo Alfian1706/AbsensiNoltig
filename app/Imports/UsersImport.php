@@ -3,7 +3,6 @@
 namespace App\Imports;
 
 use App\Models\Division;
-use App\Models\Education;
 use App\Models\JobTitle;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
@@ -31,11 +30,8 @@ class UsersImport implements ToModel, WithHeadingRow, WithValidation, SkipsOnFai
             ?? Division::create(['name' => $row['division']])?->id;
         $job_title_id = JobTitle::where('name', $row['job_title'])->first()?->id
             ?? JobTitle::create(['name' => $row['job_title']])?->id;
-        $education_id = Education::where('name', $row['education'])->first()?->id
-            ?? Education::create(['name' => $row['education']])?->id;
         $user = (new User)->forceFill([
             'id' => isset($row['id']) ? $row['id'] : null,
-            'nip' => $row['nip'],
             'name' => $row['name'],
             'email' => $row['email'],
             'phone' => $row['phone'],
@@ -44,7 +40,6 @@ class UsersImport implements ToModel, WithHeadingRow, WithValidation, SkipsOnFai
             'birth_place' => $row['birth_place'],
             'address' => $row['address'],
             'city' => $row['city'],
-            'education_id' => $education_id,
             'division_id' => $division_id,
             'job_title_id' => $job_title_id,
             'password' => Hash::make($row['password']),
@@ -61,11 +56,9 @@ class UsersImport implements ToModel, WithHeadingRow, WithValidation, SkipsOnFai
     public function rules(): array
     {
         return [
-            'nip' => ['required', 'string', Rule::unique('users', 'nip')],
             'name' => ['required', 'string'],
             'email' => ['required', 'string', Rule::unique('users', 'email')],
             'gender' => ['required', 'string'],
-            // 'education' => ['nullable', 'exists:educations,name'],
             // 'division' => ['nullable', 'exists:divisions,name'],
             // 'job_title' => ['nullable', 'exists:job_titles,name'],
             'password' => ['required', 'string'],

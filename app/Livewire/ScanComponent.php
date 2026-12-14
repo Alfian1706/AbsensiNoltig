@@ -2,21 +2,19 @@
 
 namespace App\Livewire;
 
-use App\ExtendedCarbon;
 use App\Models\Attendance;
 use App\Models\Barcode;
 use App\Models\Shift;
-use Illuminate\Support\Facades\Auth;
-use Livewire\Component;
 use Ballen\Distical\Calculator as DistanceCalculator;
 use Ballen\Distical\Entities\LatLong;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Component;
 
 class ScanComponent extends Component
 {
     public ?Attendance $attendance = null;
     public $shift_id = null;
-    public $shifts = null;
     public ?array $currentLiveCoords = null;
     public string $successMsg = '';
     public bool $isAbsence = false;
@@ -25,13 +23,24 @@ class ScanComponent extends Component
     {
         if (is_null($this->currentLiveCoords)) {
             return __('Invalid location');
-        } else if (is_null($this->shift_id)) {
-            return __('Invalid shift');
         }
 
-        /** @var Barcode */
+        $user = Auth::user();
+        if (!$user) {
+            return 'Invalid barcode';
+        }
+
+        // Enforce server-side shift assignment from existing attendance or admin-assigned employee shift.
+        $effectiveShiftId = $this->attendance?->shift_id ?? $user->fresh()?->shift_id;
+        $shift = $effectiveShiftId ? Shift::find($effectiveShiftId) : null;
+        if (!$shift) {
+            return 'Shift Anda belum ditentukan oleh admin.';
+        }
+        $this->shift_id = $shift->id;
+
+        /** @var Barcode|null */
         $barcode = Barcode::firstWhere('value', $barcode);
-        if (!Auth::check() || !$barcode) {
+        if (!$barcode) {
             return 'Invalid barcode';
         }
 
@@ -42,22 +51,22 @@ class ScanComponent extends Component
             return __('Location out of range') . ": $distance" . "m. Max: $barcode->radius" . "m";
         }
 
-        /** @var Attendance */
-        $existingAttendance = Attendance::where('user_id', Auth::user()->id)
+        /** @var Attendance|null */
+        $existingAttendance = Attendance::where('user_id', $user->id)
             ->where('date', date('Y-m-d'))
             ->where('barcode_id', $barcode->id)
             ->first();
 
         if (!$existingAttendance) {
-            $attendance = $this->createAttendance($barcode);
+            $attendance = $this->createAttendance($barcode, $shift);
             $this->successMsg = __('Attendance In Successful');
         } else {
             $attendance = $existingAttendance;
-            $shift = $attendance->shift;
+            $attendanceShift = $attendance->shift ?? $shift;
             $now = Carbon::now();
             $status = $attendance->status;
 
-            if ($shift && $shift->end_time && $now->lt($now->copy()->setTimeFromTimeString($shift->end_time))) {
+            if ($attendanceShift && $attendanceShift->end_time && $now->lt($now->copy()->setTimeFromTimeString($attendanceShift->end_time))) {
                 $status = 'incomplete';
             }
 
@@ -70,7 +79,7 @@ class ScanComponent extends Component
 
         if ($attendance) {
             $this->setAttendance($attendance->fresh());
-            Attendance::clearUserAttendanceCache(Auth::user(), Carbon::parse($attendance->date));
+            Attendance::clearUserAttendanceCache($user, Carbon::parse($attendance->date));
             return true;
         }
     }
@@ -78,19 +87,18 @@ class ScanComponent extends Component
     public function calculateDistance(LatLong $a, LatLong $b)
     {
         $distanceCalculator = new DistanceCalculator($a, $b);
-        $distanceInMeter = floor($distanceCalculator->get()->asKilometres() * 1000); // convert to meters
-        return $distanceInMeter;
+        return floor($distanceCalculator->get()->asKilometres() * 1000);
     }
 
     /** @return Attendance */
-    public function createAttendance(Barcode $barcode)
+    public function createAttendance(Barcode $barcode, ?Shift $shift = null)
     {
         $now = Carbon::now();
         $date = $now->format('Y-m-d');
         $timeIn = $now->format('H:i:s');
-        /** @var Shift */
-        $shift = Shift::find($this->shift_id);
+        $shift = $shift ?? Shift::find($this->shift_id);
         $status = Carbon::now()->setTimeFromTimeString($shift->start_time)->lt($now) ? 'late' : 'present';
+
         return Attendance::create([
             'user_id' => Auth::user()->id,
             'barcode_id' => $barcode->id,
@@ -126,26 +134,28 @@ class ScanComponent extends Component
 
     public function mount()
     {
-        $this->shifts = Shift::all();
+        $user = Auth::user();
 
-        /** @var Attendance */
-        $attendance = Attendance::where('user_id', Auth::user()->id)
-            ->where('date', date('Y-m-d'))->first();
+        /** @var Attendance|null */
+        $attendance = Attendance::where('user_id', $user->id)
+            ->where('date', date('Y-m-d'))
+            ->first();
+
         if ($attendance) {
             $this->setAttendance($attendance);
         } else {
-            // get closest shift from current time
-            $closest = ExtendedCarbon::now()
-                ->closestFromDateArray($this->shifts->pluck('start_time')->toArray());
-
-            $this->shift_id = $this->shifts
-                ->where(fn (Shift $shift) => $shift->start_time == $closest->format('H:i:s'))
-                ->first()->id;
+            $this->shift_id = $user->shift_id;
         }
     }
 
     public function render()
     {
-        return view('livewire.scan');
+        $assignedShift = $this->shift_id
+            ? Shift::find($this->shift_id)
+            : Auth::user()?->shift;
+
+        return view('livewire.scan', [
+            'assignedShift' => $assignedShift,
+        ]);
     }
 }

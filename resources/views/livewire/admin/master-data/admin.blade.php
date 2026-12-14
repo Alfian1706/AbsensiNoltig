@@ -158,23 +158,13 @@
             <x-input-error for="form.name" class="mt-2" message="{{ $message }}" />
           @enderror
         </div>
-        <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:gap-3">
-          <div class="w-full">
-            <x-label for="email">{{ __('Email') }}</x-label>
-            <x-input id="email" class="mt-1 block w-full" type="email" wire:model="form.email"
-              placeholder="example@example.com" required />
-            @error('form.email')
-              <x-input-error for="form.email" class="mt-2" message="{{ $message }}" />
-            @enderror
-          </div>
-          <div class="w-full">
-            <x-label for="nip">NIP</x-label>
-            <x-input id="nip" class="mt-1 block w-full" type="text" wire:model="form.nip"
-              placeholder="12345678" required />
-            @error('form.nip')
-              <x-input-error for="form.nip" class="mt-2" message="{{ $message }}" />
-            @enderror
-          </div>
+        <div class="mt-4">
+          <x-label for="email">{{ __('Email') }}</x-label>
+          <x-input id="email" class="mt-1 block w-full" type="email" wire:model="form.email"
+            placeholder="example@example.com" required />
+          @error('form.email')
+            <x-input-error for="form.email" class="mt-2" message="{{ $message }}" />
+          @enderror
         </div>
         <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:gap-3">
           <div class="w-full">
@@ -329,28 +319,18 @@
             <x-input-error for="form.name" class="mt-2" message="{{ $message }}" />
           @enderror
         </div>
-        <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:gap-3">
-          <div class="w-full">
-            <x-label for="email">{{ __('Email') }}</x-label>
-            <x-input id="email" class="mt-1 block w-full" type="email" wire:model="form.email"
-              placeholder="example@example.com" required />
-            @error('form.email')
-              <x-input-error for="form.email" class="mt-2" message="{{ $message }}" />
-            @enderror
-          </div>
-          <div class="w-full">
-            <x-label for="nip">NIP</x-label>
-            <x-input id="nip" class="mt-1 block w-full" type="text" wire:model="form.nip"
-              placeholder="12345678" required />
-            @error('form.nip')
-              <x-input-error for="form.nip" class="mt-2" message="{{ $message }}" />
-            @enderror
-          </div>
+        <div class="mt-4">
+          <x-label for="edit_admin_email">{{ __('Email') }}</x-label>
+          <x-input id="edit_admin_email" class="mt-1 block w-full" type="email" wire:model="form.email"
+            placeholder="example@example.com" required />
+          @error('form.email')
+            <x-input-error for="form.email" class="mt-2" message="{{ $message }}" />
+          @enderror
         </div>
         <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:gap-3">
           <div class="w-full">
-            <x-label for="password">{{ __('Password') }}</x-label>
-            <x-input id="password" class="mt-1 block w-full" type="password" wire:model="form.password"
+            <x-label for="edit_admin_password">{{ __('Password') }}</x-label>
+            <x-input id="edit_admin_password" class="mt-1 block w-full" type="password" wire:model="form.password"
               placeholder="New Password" />
             @error('form.password')
               <x-input-error for="form.password" class="mt-2" message="{{ $message }}" />
@@ -432,7 +412,6 @@
       @php
         $division = $form->user->division ? json_decode($form->user->division)->name : '-';
         $jobTitle = $form->user->jobTitle ? json_decode($form->user->jobTitle)->name : '-';
-        $education = $form->user->education ? json_decode($form->user->education)->name : '-';
       @endphp
       <div class="px-6 py-4">
         <div class="my-4 flex items-center justify-center">
@@ -445,10 +424,6 @@
         </div>
 
         <div class="mt-4 text-sm text-gray-600 dark:text-gray-400">
-          <div class="mt-4">
-            <x-label for="nip" value="NIP" />
-            <p>{{ $form->user->nip }}</p>
-          </div>
           <div class="mt-4">
             <x-label for="email" value="{{ __('Email') }}" />
             <p>{{ $form->user->email }}</p>
@@ -497,10 +472,6 @@
             <x-label for="division_id" value="{{ __('Division') }}" />
             <p>{{ $division }}</p>
           </div>
-          {{-- <div class="mt-4">
-            <x-label for="education_id" value="{{ __('Last Education') }}" />
-            <p>{{ $education }}</p>
-          </div> --}}
         </div>
       </div>
     @endif

@@ -16,7 +16,6 @@ class UserForm extends Form
     public ?User $user = null;
 
     public $name = '';
-    public $nip = '';
     public $email = '';
     public $phone = '';
     public $password = null;
@@ -27,8 +26,8 @@ class UserForm extends Form
     public $birth_date = null;
     public $birth_place = '';
     public $division_id = null;
-    public $education_id = null;
     public $job_title_id = null;
+    public $shift_id = null;
     public $photo = null;
 
     public function rules()
@@ -41,7 +40,6 @@ class UserForm extends Form
                 'max:255',
                 Rule::unique('users')->ignore($this->user)
             ],
-            'nip' => [$requiredOrNullable, 'string', 'max:255'],
             'email' => [
                 'required',
                 'email',
@@ -57,8 +55,8 @@ class UserForm extends Form
             'birth_date' => ['nullable', 'date'],
             'birth_place' => ['nullable', 'string', 'max:255'],
             'division_id' => ['nullable', 'exists:divisions,id'],
-            'education_id' => ['nullable', 'exists:educations,id'],
             'job_title_id' => ['nullable', 'exists:job_titles,id'],
+            'shift_id' => ['nullable', 'exists:shifts,id'],
             'photo' => ['nullable', 'mimes:jpg,jpeg,png', 'max:1024'],
         ];
     }
@@ -67,7 +65,6 @@ class UserForm extends Form
     {
         $this->user = $user;
         $this->name = $user->name;
-        $this->nip = $user->nip;
         $this->email = $user->email;
         $this->phone = $user->phone;
         if ($this->isAllowed()) {
@@ -80,8 +77,8 @@ class UserForm extends Form
         $this->birth_date = $this->safeParseDate($user->birth_date)?->format('Y-m-d');
         $this->birth_place = $user->birth_place;
         $this->division_id = $user->division_id;
-        $this->education_id = $user->education_id;
         $this->job_title_id = $user->job_title_id;
+        $this->shift_id = $user->shift_id;
         return $this;
     }
 
@@ -90,6 +87,7 @@ class UserForm extends Form
         if (!$this->isAllowed()) {
             return abort(403);
         }
+        $this->shift_id = $this->shift_id ?: null;
         $this->validate();
         /** @var User $user */
         $user = User::create([
@@ -106,6 +104,7 @@ class UserForm extends Form
         if (!$this->isAllowed()) {
             return abort(403);
         }
+        $this->shift_id = $this->shift_id ?: null;
         $this->validate();
         $this->user->update([
             ...$this->all(),

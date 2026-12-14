@@ -14,8 +14,7 @@ class AttendancesExport implements FromView
         private $month = null,
         private $year = null,
         private $division = null,
-        private $jobTitle = null,
-        private $education = null
+        private $jobTitle = null
     ) {
     }
 
@@ -28,8 +27,7 @@ class AttendancesExport implements FromView
             month: $this->month,
             year: $this->year,
             division: $this->division,
-            jobTitle: $this->jobTitle,
-            education: $this->education
+            jobTitle: $this->jobTitle
         )->get();
 
         return view('admin.import-export.export-attendances', ['attendances' => $attendances]);

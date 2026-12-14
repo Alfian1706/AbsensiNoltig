@@ -74,8 +74,7 @@ class Attendance extends Model
         $year = null,
         $userId = null,
         $division = null,
-        $jobTitle = null,
-        $education = null
+        $jobTitle = null
     ) {
         return self::when($date, function (Builder $query) use ($date) {
             $query->where('date', Carbon::parse($date)->toDateString());
@@ -98,10 +97,6 @@ class Attendance extends Model
         })->when($jobTitle && !$userId, function (Builder $query) use ($jobTitle) {
             $query->whereHas('user', function (Builder $query) use ($jobTitle) {
                 $query->where('job_title_id', $jobTitle);
-            });
-        })->when($education && !$userId, function (Builder $query) use ($education) {
-            $query->whereHas('user', function (Builder $query) use ($education) {
-                $query->where('education_id', $education);
             });
         });
     }

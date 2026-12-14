@@ -88,9 +88,6 @@
               No
             </th>
             <th scope="col" class="{{ $thClass }}">
-              NIP
-            </th>
-            <th scope="col" class="{{ $thClass }}">
               Name
             </th>
             <th scope="col" class="{{ $thClass }}">
@@ -115,9 +112,6 @@
               City
             </th>
             <th scope="col" class="{{ $thClass }}">
-              Education
-            </th>
-            <th scope="col" class="{{ $thClass }}">
               Division
             </th>
             <th scope="col" class="{{ $thClass }}">
@@ -130,9 +124,6 @@
             <tr class="{{ $trClass }}">
               <td class="px-2 py-4 text-center text-sm font-medium text-gray-900 dark:text-white">
                 {{ $loop->iteration }}
-              </td>
-              <td class="{{ $tdClass }}">
-                {{ $user->nip }}
               </td>
               <td class="{{ $tdClass }}">
                 {{ $user->name }}
@@ -156,9 +147,6 @@
                 <div class="w-48">{{ Str::limit($user->address, 90, '...') }}</div>
               </td>
               <td class="{{ $tdClass }}">{{ $user->city }}</td>
-              <td class="{{ $tdClass }} text-nowrap">
-                {{ $user->education?->name }}
-              </td>
               <td class="{{ $tdClass }} text-nowrap">
                 {{ $user->division?->name }}
               </td>

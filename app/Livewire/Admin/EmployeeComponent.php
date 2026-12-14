@@ -25,7 +25,7 @@ class EmployeeComponent extends Component
     # filter
     public ?string $division = null;
     public ?string $jobTitle = null;
-    public ?string $education = null;
+    public ?string $shift = null;
     public ?string $search = null;
 
     public function show($id)
@@ -94,16 +94,18 @@ class EmployeeComponent extends Component
 
     public function render()
     {
-        $users = User::where('group', 'user')
+        $users = User::with(['shift', 'division', 'jobTitle'])
+            ->where('group', 'user')
             ->when($this->search, function (Builder $q) {
-                return $q->where('name', 'like', '%' . $this->search . '%')
-                    ->orWhere('nip', 'like', '%' . $this->search . '%')
-                    ->orWhere('email', 'like', '%' . $this->search . '%')
-                    ->orWhere('phone', 'like', '%' . $this->search . '%');
+                return $q->where(function (Builder $sub) {
+                    $sub->where('name', 'like', '%' . $this->search . '%')
+                        ->orWhere('email', 'like', '%' . $this->search . '%')
+                        ->orWhere('phone', 'like', '%' . $this->search . '%');
+                });
             })
             ->when($this->division, fn (Builder $q) => $q->where('division_id', $this->division))
             ->when($this->jobTitle, fn (Builder $q) => $q->where('job_title_id', $this->jobTitle))
-            ->when($this->education, fn (Builder $q) => $q->where('education_id', $this->education))
+            ->when($this->shift, fn (Builder $q) => $q->where('shift_id', $this->shift))
             ->orderBy('name')
             ->paginate(20);
         return view('livewire.admin.employees', ['users' => $users]);

@@ -64,14 +64,6 @@
       <x-input-error for="name" class="mt-2" />
     </div>
 
-    <!-- NIP -->
-    <div class="col-span-6 sm:col-span-4">
-      <x-label for="nip" value="{{ __('NIP') }}" />
-      <x-input id="nip" type="text" class="mt-1 block w-full" wire:model="state.nip" required
-        autocomplete="nip" />
-      <x-input-error for="nip" class="mt-2" />
-    </div>
-
     <!-- Email -->
     <div class="col-span-6 sm:col-span-4">
       <x-label for="email" value="{{ __('Email') }}" />
@@ -165,20 +157,6 @@
         @endforeach
       </x-select>
       <x-input-error for="division" class="mt-2" />
-    </div>
-
-    <!-- Education -->
-    <div class="col-span-6 sm:col-span-4">
-      <x-label for="education" value="{{ __('Last Education') }}" />
-      <x-select id="education" class="mt-1 block w-full" wire:model="state.education_id">
-        <option value="">{{ __('Select Education') }}</option>
-        @foreach (App\Models\Education::all() as $education)
-          <option value="{{ $education->id }}" {{ $education->id == $state['education_id'] ? 'selected' : '' }}>
-            {{ $education->name }}
-          </option>
-        @endforeach
-      </x-select>
-      <x-input-error for="education" class="mt-2" />
     </div>
 
     <!-- Job title -->

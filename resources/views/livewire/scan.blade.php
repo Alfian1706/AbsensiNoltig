@@ -22,8 +22,11 @@
         const mapIsVisible = currentMap.style.display === "none";
         currentMap.style.display = mapIsVisible ? "block" : "none";
         document.querySelector('#toggleCurrentMap').innerHTML = mapIsVisible ?
-          `<x-heroicon-s-chevron-up class="mr-2 h-5 w-5" />` :
-          `<x-heroicon-s-chevron-down class="mr-2 h-5 w-5" />`;
+          `<x-heroicon-s-chevron-up class="mr-1 h-5 w-5" />` :
+          `<x-heroicon-s-chevron-down class="mr-1 h-5 w-5" />`;
+        if (mapIsVisible && window.currentMapInstance) {
+          setTimeout(() => window.currentMapInstance.invalidateSize(), 100);
+        }
       }
 
       function toggleMap() {
@@ -41,17 +44,26 @@
     @if (!$isAbsence)
       <div class="flex flex-col gap-4">
         <div>
-          <x-select id="shift" class="mt-1 block w-full" wire:model="shift_id" disabled="{{ !is_null($attendance) }}">
-            <option value="">{{ __('Select Shift') }}</option>
-            @foreach ($shifts as $shift)
-              <option value="{{ $shift->id }}" {{ $shift->id == $shift_id ? 'selected' : '' }}>
-                {{ $shift->name . ' | ' . $shift->start_time . ' - ' . $shift->end_time }}
-              </option>
-            @endforeach
-          </x-select>
-          @error('shift_id')
-            <x-input-error for="shift" class="mt-2" message={{ $message }} />
-          @enderror
+          <input type="hidden" id="shift" value="{{ $shift_id ?? '' }}" />
+          <div
+            class="flex items-center justify-between rounded-md border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-800 shadow-sm dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
+            <div class="flex items-center gap-2">
+              <x-heroicon-o-clock class="h-4 w-4 shrink-0 text-gray-500 dark:text-gray-400" />
+              @if ($assignedShift)
+                <span class="font-medium">
+                  {{ $assignedShift->name . ' | ' . $assignedShift->start_time . ' - ' . $assignedShift->end_time }}
+                </span>
+              @else
+                <span class="font-medium text-red-600 dark:text-red-400">
+                  Shift belum ditentukan oleh admin
+                </span>
+              @endif
+            </div>
+            <span
+              class="rounded bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-400">
+              Shift
+            </span>
+          </div>
         </div>
         <div class="flex justify-center outline outline-gray-100 dark:outline-slate-700" wire:ignore>
           <div id="scanner" class="min-h-72 sm:min-h-96 w-72 rounded-sm outline-dashed outline-slate-500 sm:w-96">
@@ -65,24 +77,36 @@
       <h4 id="scanner-result" class="mb-3 hidden text-lg font-semibold text-green-500 dark:text-green-400 sm:text-xl">
         {{ $successMsg }}
       </h4>
-      <h4 id="latlng" class="mb-3 text-lg font-semibold text-gray-600 dark:text-gray-100 sm:text-xl">
-        {{ __('Date') . ': ' . now()->format('d/m/Y') }}<br>
+      <div id="latlng" class="mb-3 text-lg font-semibold text-gray-600 dark:text-gray-100 sm:text-xl">
+        <div>{{ __('Date') . ': ' . now()->format('d/m/Y') }}</div>
 
-        @if (!is_null($currentLiveCoords))
-          <div class="flex justify-between">
-            <a href="{{ \App\Helpers::getGoogleMapsUrl($currentLiveCoords[0], $currentLiveCoords[1]) }}" target="_blank"
-              class="underline hover:text-blue-400">
-              {{ __('Your location') . ': ' . $currentLiveCoords[0] . ', ' . $currentLiveCoords[1] }}
-            </a>
-            <button class="text-nowrap h-6" onclick="toggleCurrentMap()" id="toggleCurrentMap">
-              <x-heroicon-s-chevron-down class="mr-2 h-5 w-5" />
+        <div class="mt-1 flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            @if (!is_null($currentLiveCoords))
+              <a href="{{ \App\Helpers::getGoogleMapsUrl($currentLiveCoords[0], $currentLiveCoords[1]) }}" target="_blank"
+                class="underline hover:text-blue-400">
+                {{ __('Your location') . ': ' . $currentLiveCoords[0] . ', ' . $currentLiveCoords[1] }}
+              </a>
+            @else
+              <span>{{ __('Your location') . ': -, -' }}</span>
+            @endif
+          </div>
+
+          <div class="flex shrink-0 items-center gap-2" wire:ignore>
+            <button type="button" id="refreshLocationBtn" onclick="refreshLocation()"
+              class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-60 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+              title="Refresh Lokasi">
+              <x-heroicon-o-arrow-path id="refreshLocationIcon" class="h-4 w-4" />
+              <span>Refresh Lokasi</span>
+            </button>
+            <button type="button" class="text-nowrap h-7 px-1" onclick="toggleCurrentMap()" id="toggleCurrentMap"
+              title="Tampilkan/Sembunyikan Peta">
+              <x-heroicon-s-chevron-down class="mr-1 h-5 w-5" />
             </button>
           </div>
-        @else
-          {{ __('Your location') . ': -, -' }}
-        @endif
+        </div>
         <div class="my-6 h-72 w-full md:h-96" id="currentMap" wire:ignore></div>
-      </h4>
+      </div>
       <div class="grid grid-cols-2 gap-3 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
         <div
           class="{{ $attendance?->status == 'late' ? 'bg-red-200 dark:bg-red-900' : 'bg-blue-200 dark:bg-blue-900' }} flex items-center justify-between rounded-md px-4 py-2 text-gray-800 dark:text-white dark:shadow-gray-700">
@@ -168,28 +192,78 @@
 @script
   <script>
     const errorMsg = document.querySelector('#scanner-error');
+    let currentMapInstance = null;
+    let currentLocationMarker = null;
+    let locationAlertShown = false;
+
+    const geoOptions = {
+      enableHighAccuracy: true,
+      timeout: 10000,
+      maximumAge: 0,
+    };
+
+    function updatePosition(position) {
+      const lat = Number(position.coords.latitude);
+      const lng = Number(position.coords.longitude);
+      $wire.$set('currentLiveCoords', [lat, lng]);
+
+      if (currentMapInstance) {
+        currentMapInstance.setView([lat, lng], 15);
+        if (currentLocationMarker) {
+          currentLocationMarker.setLatLng([lat, lng]);
+        } else {
+          currentLocationMarker = L.marker([lat, lng]).addTo(currentMapInstance);
+        }
+      }
+    }
+
+    function handleGeoError(err) {
+      console.error(`ERROR(${err.code}): ${err.message}`);
+      if (!locationAlertShown) {
+        locationAlertShown = true;
+        alert('{{ __('Please enable your location') }}');
+      }
+    }
+
+    window.refreshLocation = function() {
+      if (!navigator.geolocation) {
+        errorMsg.innerHTML = 'Gagal mendeteksi lokasi';
+        return;
+      }
+
+      const btn = document.querySelector('#refreshLocationBtn');
+      const icon = document.querySelector('#refreshLocationIcon');
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add('animate-spin');
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          updatePosition(position);
+          if (btn) btn.disabled = false;
+          if (icon) icon.classList.remove('animate-spin');
+        },
+        (err) => {
+          locationAlertShown = false;
+          handleGeoError(err);
+          if (btn) btn.disabled = false;
+          if (icon) icon.classList.remove('animate-spin');
+        },
+        geoOptions
+      );
+    };
+
     getLocation();
 
     async function getLocation() {
       if (navigator.geolocation) {
-        const map = L.map('currentMap');
+        currentMapInstance = L.map('currentMap');
+        window.currentMapInstance = currentMapInstance;
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 21,
-        }).addTo(map);
-        navigator.geolocation.watchPosition((position) => {
-          console.log(position);
-          $wire.$set('currentLiveCoords', [position.coords.latitude, position.coords.longitude]);
-          map.setView([
-            Number(position.coords.latitude),
-            Number(position.coords.longitude),
-          ], 13);
-          L.marker([position.coords.latitude, position.coords.longitude]).addTo(map);
-        }, (err) => {
-          console.error(`ERROR(${err.code}): ${err.message}`);
-          alert('{{ __('Please enable your location') }}');
-        });
+        }).addTo(currentMapInstance);
+        navigator.geolocation.watchPosition(updatePosition, handleGeoError, geoOptions);
       } else {
-        document.querySelector('#scanner-error').innerHTML = "Gagal mendeteksi lokasi";
+        errorMsg.innerHTML = 'Gagal mendeteksi lokasi';
       }
     }
 
@@ -301,30 +375,14 @@
       });
 
       const shift = document.querySelector('#shift');
-      const msg = 'Pilih shift terlebih dahulu';
-      let isRendered = false;
+      const missingShiftMsg = 'Shift Anda belum ditentukan oleh admin.';
       setTimeout(() => {
-        if (!shift.value) {
-          errorMsg.innerHTML = msg;
+        if (!shift || !shift.value) {
+          errorMsg.innerHTML = missingShiftMsg;
         } else {
           startScanning();
-          isRendered = true;
         }
       }, 1000);
-      shift.addEventListener('change', () => {
-        if (!isRendered) {
-          startScanning();
-          isRendered = true;
-          errorMsg.innerHTML = '';
-        }
-        if (!shift.value) {
-          scanner.pause(true);
-          errorMsg.innerHTML = msg;
-        } else if (scanner.getState() === Html5QrcodeScannerState.PAUSED) {
-          scanner.resume();
-          errorMsg.innerHTML = '';
-        }
-      });
 
       const map = L.map('map').setView([
         Number({{ $attendance?->latitude }}),

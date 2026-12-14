@@ -68,9 +68,6 @@
           </th>
           @if ($showUserDetail)
             <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300">
-              {{ __('NIP') }}
-            </th>
-            <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300">
               {{ __('Division') }}
             </th>
             <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300">
@@ -140,9 +137,6 @@
               {{ $employee->name }}
             </td>
             @if ($showUserDetail)
-              <td class="{{ $class }} group-hover:bg-gray-100 dark:group-hover:bg-gray-700">
-                {{ $employee->nip }}
-              </td>
               <td class="{{ $class }} text-nowrap group-hover:bg-gray-100 dark:group-hover:bg-gray-700">
                 {{ $employee->division?->name ?? '-' }}
               </td>

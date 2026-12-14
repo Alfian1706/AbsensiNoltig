@@ -25,11 +25,11 @@
         </option>
       @endforeach
     </x-select>
-    <x-select id="education" wire:model.live="education">
-      <option value="">{{ __('Last Education') }}</option>
-      @foreach (App\Models\Education::all() as $_education)
-        <option value="{{ $_education->id }}" {{ $_education->id == $education ? 'selected' : '' }}>
-          {{ $_education->name }}
+    <x-select id="shift" wire:model.live="shift">
+      <option value="">{{ __('Select Shift') }}</option>
+      @foreach (App\Models\Shift::all() as $_shift)
+        <option value="{{ $_shift->id }}" {{ $_shift->id == $shift ? 'selected' : '' }}>
+          {{ $_shift->name }}
         </option>
       @endforeach
     </x-select>
@@ -62,13 +62,13 @@
             {{ __('Name') }}
           </th>
           <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300">
-            {{ __('NIP') }}
-          </th>
-          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300">
             {{ __('Email') }}
           </th>
           <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300">
             {{ __('Phone Number') }}
+          </th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300">
+            {{ __('Shift') }}
           </th>
           <th scope="col"
             class="hidden px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 sm:table-cell">
@@ -98,15 +98,15 @@
             </td>
             <td class="{{ $class }} px-6 py-4 text-sm font-medium text-gray-900 dark:text-white"
               {{ $wireClick }}>
-              {{ $user->nip }}
-            </td>
-            <td class="{{ $class }} px-6 py-4 text-sm font-medium text-gray-900 dark:text-white"
-              {{ $wireClick }}>
               {{ $user->email }}
             </td>
             <td class="{{ $class }} px-6 py-4 text-sm font-medium text-gray-900 dark:text-white"
               {{ $wireClick }}>
               {{ $user->phone }}
+            </td>
+            <td class="{{ $class }} text-nowrap px-6 py-4 text-sm font-medium text-gray-900 dark:text-white"
+              {{ $wireClick }}>
+              {{ $user->shift?->name ?? '-' }}
             </td>
             <td
               class="{{ $class }} hidden px-6 py-4 text-sm font-medium text-gray-900 dark:text-white sm:table-cell"
@@ -212,23 +212,13 @@
             <x-input-error for="form.name" class="mt-2" message="{{ $message }}" />
           @enderror
         </div>
-        <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:gap-3">
-          <div class="w-full">
-            <x-label for="email">{{ __('Email') }}</x-label>
-            <x-input id="email" class="mt-1 block w-full" type="email" wire:model="form.email"
-              placeholder="example@example.com" required />
-            @error('form.email')
-              <x-input-error for="form.email" class="mt-2" message="{{ $message }}" />
-            @enderror
-          </div>
-          <div class="w-full">
-            <x-label for="nip">NIP</x-label>
-            <x-input id="nip" class="mt-1 block w-full" type="text" wire:model="form.nip"
-              placeholder="12345678" required />
-            @error('form.nip')
-              <x-input-error for="form.nip" class="mt-2" message="{{ $message }}" />
-            @enderror
-          </div>
+        <div class="mt-4">
+          <x-label for="email">{{ __('Email') }}</x-label>
+          <x-input id="email" class="mt-1 block w-full" type="email" wire:model="form.email"
+            placeholder="example@example.com" required />
+          @error('form.email')
+            <x-input-error for="form.email" class="mt-2" message="{{ $message }}" />
+          @enderror
         </div>
         <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:gap-3">
           <div class="w-full">
@@ -331,17 +321,17 @@
           @enderror
         </div>
         <div class="mt-4">
-          <x-label for="form.education_id" value="{{ __('Last Education') }}" />
-          <x-select id="form.education_id" class="mt-1 block w-full" wire:model="form.education_id">
-            <option value="">{{ __('Select Education') }}</option>
-            @foreach (App\Models\Education::all() as $education)
-              <option value="{{ $education->id }}" {{ $education->id == $form->education_id ? 'selected' : '' }}>
-                {{ $education->name }}
+          <x-label for="create_shift_id" value="{{ __('Shift') }}" />
+          <x-select id="create_shift_id" class="mt-1 block w-full" wire:model="form.shift_id">
+            <option value="">{{ __('Select Shift') }}</option>
+            @foreach (App\Models\Shift::all() as $_shift)
+              <option value="{{ $_shift->id }}">
+                {{ $_shift->name . ' | ' . $_shift->start_time . ' - ' . $_shift->end_time }}
               </option>
             @endforeach
           </x-select>
-          @error('form.education_id')
-            <x-input-error for="form.education_id" class="mt-2" message="{{ $message }}" />
+          @error('form.shift_id')
+            <x-input-error for="form.shift_id" class="mt-2" message="{{ $message }}" />
           @enderror
         </div>
       </x-slot>
@@ -415,28 +405,18 @@
             <x-input-error for="form.name" class="mt-2" message="{{ $message }}" />
           @enderror
         </div>
-        <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:gap-3">
-          <div class="w-full">
-            <x-label for="email">{{ __('Email') }}</x-label>
-            <x-input id="email" class="mt-1 block w-full" type="email" wire:model="form.email"
-              placeholder="example@example.com" required />
-            @error('form.email')
-              <x-input-error for="form.email" class="mt-2" message="{{ $message }}" />
-            @enderror
-          </div>
-          <div class="w-full">
-            <x-label for="nip">NIP</x-label>
-            <x-input id="nip" class="mt-1 block w-full" type="text" wire:model="form.nip"
-              placeholder="12345678" required />
-            @error('form.nip')
-              <x-input-error for="form.nip" class="mt-2" message="{{ $message }}" />
-            @enderror
-          </div>
+        <div class="mt-4">
+          <x-label for="edit_email">{{ __('Email') }}</x-label>
+          <x-input id="edit_email" class="mt-1 block w-full" type="email" wire:model="form.email"
+            placeholder="example@example.com" required />
+          @error('form.email')
+            <x-input-error for="form.email" class="mt-2" message="{{ $message }}" />
+          @enderror
         </div>
         <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:gap-3">
           <div class="w-full">
-            <x-label for="password">{{ __('Password') }}</x-label>
-            <x-input id="password" class="mt-1 block w-full" type="password" wire:model="form.password"
+            <x-label for="edit_password">{{ __('Password') }}</x-label>
+            <x-input id="edit_password" class="mt-1 block w-full" type="password" wire:model="form.password"
               placeholder="New Password" />
             @error('form.password')
               <x-input-error for="form.password" class="mt-2" message="{{ $message }}" />
@@ -533,17 +513,17 @@
           @enderror
         </div>
         <div class="mt-4">
-          <x-label for="form.education_id" value="{{ __('Last Education') }}" />
-          <x-select id="form.education_id" class="mt-1 block w-full" wire:model="form.education_id">
-            <option value="">{{ __('Select Education') }}</option>
-            @foreach (App\Models\Education::all() as $education)
-              <option value="{{ $education->id }}" {{ $education->id == $form->education_id ? 'selected' : '' }}>
-                {{ $education->name }}
+          <x-label for="edit_shift_id" value="{{ __('Shift') }}" />
+          <x-select id="edit_shift_id" class="mt-1 block w-full" wire:model="form.shift_id">
+            <option value="">{{ __('Select Shift') }}</option>
+            @foreach (App\Models\Shift::all() as $_shift)
+              <option value="{{ $_shift->id }}">
+                {{ $_shift->name . ' | ' . $_shift->start_time . ' - ' . $_shift->end_time }}
               </option>
             @endforeach
           </x-select>
-          @error('form.education_id')
-            <x-input-error for="form.education_id" class="mt-2" message="{{ $message }}" />
+          @error('form.shift_id')
+            <x-input-error for="form.shift_id" class="mt-2" message="{{ $message }}" />
           @enderror
         </div>
       </x-slot>
@@ -565,7 +545,6 @@
       @php
         $division = $form->user->division ? json_decode($form->user->division)->name : '-';
         $jobTitle = $form->user->jobTitle ? json_decode($form->user->jobTitle)->name : '-';
-        $education = $form->user->education ? json_decode($form->user->education)->name : '-';
       @endphp
       <div class="px-6 py-4">
         <div class="my-4 flex items-center justify-center">
@@ -578,10 +557,6 @@
         </div>
 
         <div class="mt-4 text-sm text-gray-600 dark:text-gray-400">
-          <div class="mt-4">
-            <x-label for="nip" value="NIP" />
-            <p>{{ $form->user->nip }}</p>
-          </div>
           <div class="mt-4">
             <x-label for="email" value="{{ __('Email') }}" />
             <p>{{ $form->user->email }}</p>
@@ -631,8 +606,8 @@
             <p>{{ $division }}</p>
           </div>
           <div class="mt-4">
-            <x-label for="education_id" value="{{ __('Last Education') }}" />
-            <p>{{ $education }}</p>
+            <x-label for="detail_shift_id" value="{{ __('Shift') }}" />
+            <p>{{ $form->user->shift ? $form->user->shift->name . ' (' . $form->user->shift->start_time . ' - ' . $form->user->shift->end_time . ')' : '-' }}</p>
           </div>
         </div>
       </div>

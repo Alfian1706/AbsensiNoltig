@@ -2,7 +2,6 @@
   <thead>
     <tr>
       <th>#</th>
-      <th>NIP</th>
       <th>Name</th>
       <th>Email</th>
       <th>Phone</th>
@@ -11,7 +10,6 @@
       <th>Birth Place</th>
       <th>Address</th>
       <th>City</th>
-      <th>Education</th>
       <th>Division</th>
       <th>Job Title</th>
       <th>Created At</th>
@@ -24,7 +22,6 @@
     @foreach ($users as $user)
       <tr>
         <td>{{ $loop->iteration }}</td>
-        <td data-type="s">{{ $user->nip }}</td>
         <td>{{ $user->name }}</td>
         <td>{{ $user->email }}</td>
         <td data-type="s">{{ $user->phone }}</td>
@@ -33,7 +30,6 @@
         <td>{{ $user->birth_place }}</td>
         <td>{{ $user->address }}</td>
         <td>{{ $user->city }}</td>
-        <td>{{ $user->education?->name }}</td>
         <td>{{ $user->division?->name }}</td>
         <td>{{ $user->jobTitle?->name }}</td>
         <td>{{ $user->created_at }}</td>

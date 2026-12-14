@@ -73,8 +73,6 @@ Route::middleware([
             ->name('admin.masters.division');
         Route::get('/masterdata/job-title', [MasterDataController::class, 'jobTitle'])
             ->name('admin.masters.job-title');
-        Route::get('/masterdata/education', [MasterDataController::class, 'education'])
-            ->name('admin.masters.education');
         Route::get('/masterdata/shift', [MasterDataController::class, 'shift'])
             ->name('admin.masters.shift');
         Route::get('/masterdata/admin', [MasterDataController::class, 'admin'])
@@ -117,5 +115,5 @@ Livewire::setUpdateRoute(function ($handle) {
 
 Livewire::setScriptRoute(function ($handle) {
     $path = config('app.debug') ? '/livewire/livewire.js' : '/livewire/livewire.min.js';
-    return Route::get($path, $handle);
+    return Route::get(Helpers::getNonRootBaseUrlPath() . $path, $handle);
 });

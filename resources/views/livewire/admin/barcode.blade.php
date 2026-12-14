@@ -1,5 +1,4 @@
 <div class="p-6 lg:p-8">
-  <script src="{{ url('/assets/js/qrcode.min.js') }}"></script>
   <x-button class="mb-4 mr-2" href="{{ route('admin.barcodes.create') }}">
     Buat Barcode Baru
   </x-button>
@@ -63,43 +62,62 @@
   </x-confirmation-modal>
 </div>
 
+@assets
+  <script src="{{ asset('/assets/js/qrcode.min.js') }}"></script>
+@endassets
+
 @script
   <script type="text/javascript">
-    let barcodes = @json(
+    const barcodes = @json(
       $barcodes->map(fn($barcode) => [
           'id' => $barcode->id,
           'value' => $barcode->value
       ])
     );
 
-    let isDark = $store.darkMode.on;
+    const getIsDark = () =>
+      Boolean($store.darkMode?.on ?? document.documentElement.classList.contains('dark'));
 
-    barcodes.forEach(({ id, value }) => {
-      new QRCode(document.getElementById("qrcode" + id), {
-        text: value,
-        colorDark: $store.darkMode.on ? "#ffffff" : "#000000",
-        colorLight: $store.darkMode.on ? "#000000" : "#ffffff",
-        correctLevel: QRCode.CorrectLevel.M
-      });
-    });
-    setInterval(() => {
-      if (isDark == $store.darkMode.on &&
-        document.getElementById("qrcode" + barcodes[0]['id']).hasAttribute("title")) {
+    const renderBarcodes = (dark) => {
+      if (typeof QRCode === 'undefined') {
         return;
       }
-      isDark = $store.darkMode.on;
+
       barcodes.forEach(({ id, value }) => {
-        if (!document.getElementById("qrcode" + id)) {
+        const el = document.getElementById("qrcode" + id);
+        if (!el) {
           return;
         }
-        document.getElementById("qrcode" + id).innerHTML = "";
-        new QRCode(document.getElementById("qrcode" + id), {
+        el.innerHTML = "";
+        new QRCode(el, {
           text: value,
-          colorDark: $store.darkMode.on ? "#ffffff" : "#000000",
-          colorLight: $store.darkMode.on ? "#000000" : "#ffffff",
+          colorDark: dark ? "#ffffff" : "#000000",
+          colorLight: dark ? "#000000" : "#ffffff",
           correctLevel: QRCode.CorrectLevel.M,
         });
       });
+    };
+
+    let isDark = getIsDark();
+    renderBarcodes(isDark);
+
+    setInterval(() => {
+      if (!barcodes.length) {
+        return;
+      }
+
+      const currentDark = getIsDark();
+      const allRendered = barcodes.every(({ id }) => {
+        const el = document.getElementById("qrcode" + id);
+        return !el || el.hasAttribute("title");
+      });
+
+      if (isDark === currentDark && allRendered) {
+        return;
+      }
+
+      isDark = currentDark;
+      renderBarcodes(isDark);
     }, 250);
   </script>
 @endscript

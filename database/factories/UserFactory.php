@@ -3,7 +3,6 @@
 namespace Database\Factories;
 
 use App\Models\Division;
-use App\Models\Education;
 use App\Models\JobTitle;
 use App\Models\Team;
 use App\Models\User;
@@ -31,12 +30,10 @@ class UserFactory extends Factory
     {
         $gender = fake()->randomElement(['male', 'female']);
 
-        $educations = Education::get('id');
         $divisions = Division::get('id');
         $jobTitles = JobTitle::get('id');
 
         return [
-            'nip' => fake()->numerify('#################'),
             'name' => fake()->name($gender),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
@@ -53,7 +50,6 @@ class UserFactory extends Factory
             'two_factor_recovery_codes' => null,
             'remember_token' => Str::random(10),
             'profile_photo_path' => null,
-            'education_id' => $educations->isNotEmpty() ? $educations->random()->id : null,
             'division_id' => $divisions->isNotEmpty() ? $divisions->random()->id : null,
             'job_title_id' => $jobTitles->isNotEmpty() ? $jobTitles->random()->id : null,
         ];
@@ -75,7 +71,6 @@ class UserFactory extends Factory
     public function admin(bool $superadmin = false): static
     {
         return $this->state(fn (array $attributes) => [
-            'nip' => '0000000000000000',
             'phone' => '00000000000',
             'birth_date' => null,
             'birth_place' => null,

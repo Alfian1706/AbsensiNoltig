@@ -16,12 +16,6 @@
       </div>
 
       <div class="mt-4">
-        <x-label for="nip" value="{{ __('NIP') }}" />
-        <x-input id="nip" class="mt-1 block w-full" type="text" name="nip" :value="old('nip')"
-          autocomplete="nip" />
-      </div>
-
-      <div class="mt-4">
         <x-label for="email" value="{{ __('Email') }}" />
         <x-input id="email" class="mt-1 block w-full" type="email" name="email" :value="old('email')" required
           autocomplete="username" />

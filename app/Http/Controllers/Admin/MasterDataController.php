@@ -16,11 +16,6 @@ class MasterDataController extends Controller
         return view('admin.master-data.job-title');
     }
 
-    public function education()
-    {
-        return view('admin.master-data.education');
-    }
-
     public function shift()
     {
         return view('admin.master-data.shift');

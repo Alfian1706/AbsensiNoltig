@@ -49,9 +49,6 @@
                 <x-dropdown-link href="{{ route('admin.masters.job-title') }}" :active="request()->routeIs('admin.masters.job-title')">
                   {{ __('Job Title') }}
                 </x-dropdown-link>
-                <x-dropdown-link href="{{ route('admin.masters.education') }}" :active="request()->routeIs('admin.masters.education')">
-                  {{ __('Education') }}
-                </x-dropdown-link>
                 <x-dropdown-link href="{{ route('admin.masters.shift') }}" :active="request()->routeIs('admin.masters.shift')">
                   {{ __('Shift') }}
                 </x-dropdown-link>
@@ -83,8 +80,17 @@
         </div>
       </div>
 
-      <div class="flex gap-2">
+      <div class="flex items-center gap-2">
+        @php
+          $navToday = \Illuminate\Support\Carbon::now()->locale('id');
+        @endphp
         <div class="hidden sm:ms-6 sm:flex sm:items-center">
+          <span
+            class="me-3 inline-flex items-center gap-1.5 text-nowrap rounded-lg bg-gray-100/80 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-gray-700/60 dark:text-gray-300">
+            <x-heroicon-o-calendar-days class="h-3.5 w-3.5 text-gray-400 dark:text-gray-400" />
+            <span class="hidden lg:inline">{{ $navToday->translatedFormat('l, d F Y') }}</span>
+            <span class="lg:hidden">{{ $navToday->translatedFormat('d M Y') }}</span>
+          </span>
           <x-theme-toggle />
 
           <!-- Settings Dropdown -->
@@ -143,6 +149,10 @@
           </div>
         </div>
 
+        <span
+          class="inline-flex items-center gap-1 text-nowrap text-xs font-medium text-gray-500 dark:text-gray-400 sm:hidden">
+          {{ $navToday->translatedFormat('d M Y') }}
+        </span>
         <x-theme-toggle class="sm:hidden" />
 
         <!-- Hamburger -->
@@ -185,9 +195,6 @@
         </x-responsive-nav-link>
         <x-responsive-nav-link href="{{ route('admin.masters.job-title') }}" :active="request()->routeIs('admin.masters.job-title')">
           {{ __('Job Title') }}
-        </x-responsive-nav-link>
-        <x-responsive-nav-link href="{{ route('admin.masters.education') }}" :active="request()->routeIs('admin.masters.education')">
-          {{ __('Education') }}
         </x-responsive-nav-link>
         <x-responsive-nav-link href="{{ route('admin.masters.shift') }}" :active="request()->routeIs('admin.masters.shift')">
           {{ __('Shift') }}
